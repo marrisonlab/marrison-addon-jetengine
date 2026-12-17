@@ -11,6 +11,9 @@ class Marrison_Addon_Jet_Listing_Title {
 		}
 
 		add_action( 'elementor/element/jet-listing-grid/section_general/after_section_end', [ $this, 'register_controls' ] );
+		add_action( 'elementor/frontend/after_enqueue_scripts', [ $this, 'enqueue_lazy_title_script' ] );
+		add_action( 'elementor/frontend/widget/before_render', [ $this, 'add_lazy_title_attribute' ] );
+		add_action( 'elementor/widget/before_render_content', [ $this, 'render_lazy_listing_title' ] );
 		add_filter( 'elementor/widget/render_content', [ $this, 'prepend_listing_title' ], 10, 2 );
 	}
 
@@ -251,13 +254,38 @@ class Marrison_Addon_Jet_Listing_Title {
 			return $widget_content;
 		}
 
-		if ( ! method_exists( $widget, 'get_settings_for_display' ) ) {
+		if ( ! method_exists( $widget, 'get_settings_for_display' ) || 'yes' === $widget->get_settings( 'lazy_load' ) ) {
 			return $widget_content;
 		}
 
 		$title = $this->get_listing_title_html( $widget );
 
 		return $title . $widget_content;
+	}
+
+	public function render_lazy_listing_title( $widget ) {
+		if ( 'jet-listing-grid' !== $widget->get_name() || 'yes' !== $widget->get_settings( 'lazy_load' ) ) {
+			return;
+		}
+
+		// JetEngine replaces the inner widget container when the lazy request completes.
+		echo $this->get_listing_title_html( $widget ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	public function add_lazy_title_attribute( $widget ) {
+		if ( 'jet-listing-grid' !== $widget->get_name() || 'yes' !== $widget->get_settings( 'lazy_load' ) ) {
+			return;
+		}
+
+		$title = $this->get_listing_title_html( $widget );
+		if ( '' !== $title ) {
+			$widget->add_render_attribute( '_wrapper', 'data-marrison-lazy-listing-title', rawurlencode( $title ), true );
+		}
+	}
+
+	public function enqueue_lazy_title_script() {
+		$path = 'assets/js/marrison-listing-title.js';
+		wp_enqueue_script( 'marrison-listing-title', plugins_url( $path, Marrison_Addon_Jet::plugin_file() ), [ 'jquery' ], Marrison_Addon_Jet::asset_version( $path ), true );
 	}
 
 	private function get_listing_title_html( $widget ) {
@@ -277,13 +305,13 @@ class Marrison_Addon_Jet_Listing_Title {
 		$tag = $this->sanitize_html_tag( $tag );
 		$link = isset( $settings['marrison_listing_title_link'] ) && is_array( $settings['marrison_listing_title_link'] ) ? $settings['marrison_listing_title_link'] : [];
 
-		$widget->add_render_attribute( 'marrison_listing_title', 'class', 'marrison-listing-grid-title' );
+		$title_attributes = [ 'class' => 'marrison-listing-grid-title' ];
 
 		if ( 'span' === $tag ) {
-			$widget->add_render_attribute( 'marrison_listing_title', 'style', 'display: block;' );
+			$title_attributes['style'] = 'display: block;';
 		}
 
-		$output = sprintf( '<%1$s %2$s>', esc_attr( $tag ), $widget->get_render_attribute_string( 'marrison_listing_title' ) );
+		$output = sprintf( '<%1$s %2$s>', esc_attr( $tag ), $this->render_attributes( $title_attributes ) );
 
 		if ( ! empty( $link['url'] ) ) {
 			$link_attributes = [

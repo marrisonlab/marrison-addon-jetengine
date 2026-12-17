@@ -10,6 +10,8 @@ Marrison Addon JetEngine (MAJ) is a standalone fork focused on JetEngine. Its or
 
 ## Installation
 
+Version 1.0.3 keeps Listing Grid titles visible when JetEngine loads the grid through Lazy Load.
+
 **Requirements** · WordPress 6.0 or later, PHP 7.4 or later, and an active JetEngine installation. Some modules also require Elementor or WooCommerce.
 
 1. Download the installable ZIP. In WordPress, go to **Plugins → Add New → Upload Plugin**, select the ZIP, and activate **Marrison Addon JetEngine**.

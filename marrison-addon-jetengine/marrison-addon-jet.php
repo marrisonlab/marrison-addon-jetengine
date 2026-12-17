@@ -3,7 +3,7 @@
  * Plugin Name: Marrison Addon JetEngine
  * Plugin URI: https://github.com/marrisonlab/marrison-addon-jetengine
  * Description: Modular extensions for JetEngine listings, queries, dynamic fields, and WooCommerce products.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Angelo Marra
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Marrison_Addon_Jet {
-	const VERSION = '1.0.2';
+	const VERSION = '1.0.3';
 	const OPTION = 'marrison_addon_jet_modules';
 	const PAGE = 'marrison_addon_jet';
 
